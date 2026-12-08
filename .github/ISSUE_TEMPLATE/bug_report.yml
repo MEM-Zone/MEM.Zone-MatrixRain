@@ -1,0 +1,38 @@
+name: Bug report
+description: Something renders or behaves incorrectly
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw and what you expected. A screenshot helps with rendering issues.
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      placeholder: matrix-rain -g 0 -u 2
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+      placeholder: macOS 15.2 / Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: terminal
+    attributes:
+      label: Terminal emulator and font
+      placeholder: Ghostty 1.1, JetBrains Mono
+    validations:
+      required: true
+  - type: input
+    id: locale
+    attributes:
+      label: Output of `echo $LANG $TERM`
+    validations:
+      required: true
