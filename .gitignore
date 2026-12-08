@@ -1,0 +1,4 @@
+/matrix-rain
+*.o
+*.dSYM/
+.DS_Store

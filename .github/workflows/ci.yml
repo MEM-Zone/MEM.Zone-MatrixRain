@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        run: make CFLAGS="-O2 -Werror"
+
+      - name: Help
+        run: ./matrix-rain -h
+
+      - name: Install to a temporary prefix
+        run: |
+          make install PREFIX="$RUNNER_TEMP/prefix"
+          test -x "$RUNNER_TEMP/prefix/bin/matrix-rain"
+          test -f "$RUNNER_TEMP/prefix/share/matrix-rain/matrix-rain.zsh"
+
+      - name: Render under a pseudo-terminal
+        run: |
+          set +e
+          script -qec "timeout -s TERM 2 ./matrix-rain" /dev/null > /dev/null
+          rc=$?
+          # 124 = still rendering when timeout fired; anything else is a crash or early exit.
+          if [ "$rc" -ne 124 ]; then echo "matrix-rain exited early with $rc"; exit 1; fi
+
+      - name: Syntax-check the zsh hook
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zsh
+          zsh -n shell/matrix-rain.zsh
